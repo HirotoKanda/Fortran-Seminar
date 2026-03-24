@@ -1,13 +1,13 @@
 module gl_param
+   implicit none
    ! Math const.
    real(8), parameter :: pi = acos(-1.0d0)
 
    ! Const. in this problem
-   integer, parameter :: N = 2, p = 5, L = 2
+   integer, parameter :: N = 100, p = 5, L = 2
    real(8), parameter :: T_max = 2.0d0 ! Time
-   real(8), parameter :: m = 2.0d0, k = 1.0d0, g = 1.0d0, dt = 1d-3
+   real(8), parameter :: m = 2.0d0, k = 100.0d0, g = 10.0d0, dt = 1d-3
 
-   integer :: i, j
 !   real(8) :: fz(0:N), fv(0:N), gz(0:N), gv(0:N)
    real(8) :: w2, kp
 end module gl_param
@@ -16,23 +16,23 @@ program main
    use gl_param
    implicit none
 
-   integer :: loop_number
+   integer :: loop_number, i, j
    real(8) :: current_time
    real(8) :: z(0:N), v(0:N), h
 
    ! Initialize
-   kp = 2.0d0*pi*dble(p)/dble(L)
-   h = 2.0d-2
+   kp = 2.0d0*pi*dble(p)/dble(N)
+   h = 2.0d0/sqrt(dble(N))
    current_time = 0d0
    do i = 0, N
-      z(i) = h*i + g*sin(kp*i)
+      z(i) = h*dble(i) + g*sin(kp*i)
       v(i) = 0d0
    end do
-
-   write (69, *) "z", "v", "current time"
+   write
+   !write (69, *) "z", "v", "current time"
 
    ! Loop RK
-
+   loop_number = 0
    do while (current_time < T_max)
       ! Record time and # of loops
       loop_number = loop_number + 1
@@ -51,23 +51,29 @@ subroutine RK_2(z, v)
    use gl_param ! import fz, fv, gz, gv
    implicit none
 
+   integer :: i, j
+
    real(8) :: z(0:N), v(0:N)
    real(8) :: k1(0:2*N + 1), k2(0:2*N + 1), zp(0:N), vp(0:N)
    real(8) :: fz(0:N), fv(0:N), gz(0:N), gv(0:N)
 
+   call EoM_RHS(z, v, fz, fv)
    do i = 0, N
       j = i + N + 1
       !k_1
-      call EoM_RHS(z, v, fz, fv)
+
       k1(i) = fz(i)
       k1(j) = fv(i)
 
       ! x'_n
       zp(i) = z(i) + dt*k1(i)
       vp(i) = v(i) + dt*k1(j)
+   end do
 
+   call EoM_RHS(zp, vp, gz, gv)
+   do i = 0, N
+      j = i + N + 1
       ! k_2
-      call EoM_RHS(zp, vp, gz, gv)
       k2(i) = gz(i)
       k2(j) = gv(i)
 
@@ -82,6 +88,8 @@ subroutine EoM_RHS(z, v, fz, fv)
    use gl_param
    implicit none
 
+   integer :: i, j
+
    real(8) :: z(0:N), v(0:N), fz(0:N), fv(0:N)
 
    w2 = k/m
@@ -93,7 +101,7 @@ subroutine EoM_RHS(z, v, fz, fv)
    ! Main loop for every other component
    do i = 1, N - 1
       fz(i) = v(i)
-      fv(i) = -w2*(z(i - 1) + z(i + 1) - 2.0d0*z(i))
+      fv(i) = w2*(z(i - 1) + z(i + 1) - 2.0d0*z(i))
    end do
 
 end subroutine EoM_RHS
