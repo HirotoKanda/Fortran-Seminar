@@ -1,4 +1,4 @@
-program cip_1d_advection
+program main
    implicit none
 
    ! Parameters
@@ -29,7 +29,7 @@ program cip_1d_advection
    ! Output result
    call output(f1)
 
-end program cip_1d_advection
+end program main
 
 subroutine init(f, g)
    implicit none
