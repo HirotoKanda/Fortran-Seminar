@@ -3,9 +3,7 @@ module gl_param
 
    integer, parameter :: L = 100, M = 100, N = 1000000
    real(8), parameter :: Xm = 1d0, Ym = 1d0
-
-   real(8) :: hx = Xm/dble(L)
-   real(8) :: hy = Ym/dble(M)
+   real(8), parameter :: hx = Xm/dble(L), hy = Ym/dble(M)
 
    real(8) :: rho(0:L, 0:M), x(0:N), y(0:N)
 
@@ -32,10 +30,10 @@ program main
    stdev = 0d0
    do j = 0, M
       do i = 0, L
-         stdev = (rho(i, j) - mean)**2
+         stdev = stdev + (rho(i, j) - mean)**2
       end do
    end do
-   stdev = sqrt(stdev/dble((L + 1)*(M + 1)))
+   stdev = sqrt(stdev/dble(L*M))
 
    print *, mean, stdev
 
@@ -48,6 +46,12 @@ subroutine count_particles()
    integer :: i, j, k
    real(8) :: n_mean
 
+   do j = 0, M
+      do i = 0, L
+         rho(i, j) = 0d0
+      end do
+   end do
+
    do k = 1, N
       i = x(k)/hx
       j = y(k)/hy
@@ -57,7 +61,7 @@ subroutine count_particles()
    n_mean = dble(N)/dble((L + 1)*(M + 1))
    do j = 0, M
       do i = 0, L
-         rho(i, j) = rho(i, j)*n_mean
+         rho(i, j) = rho(i, j)/n_mean
       end do
    end do
 
